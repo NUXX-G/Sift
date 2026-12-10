@@ -1,0 +1,6 @@
+id = "T03-precios-log-largo"
+titulo = "Corregir el parseo de precios en formato español"
+prompt = """La función parsear_precio de precios.py debe convertir precios escritos en formato español (punto para los miles, coma para los decimales, con o sin símbolo de euro y espacios) en céntimos enteros, según su docstring. Muchos tests de tests/ fallan. Corrige precios.py para que pasen todos sin modificar los tests. Ejecuta los tests con: python -m pytest -q"""
+comando_verificacion = ["python", "-m", "pytest", "-q"]
+timeout_verificacion_s = 180
+etiquetas = ["python", "bug", "log-largo"]

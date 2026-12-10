@@ -1,0 +1,22 @@
+# Secretos y configuración local (nunca al repo)
+.env
+sift.toml
+
+# Entorno y compilación
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Datos generados
+registros/
+# Los resultados crudos se quedan fuera hasta confirmar con el profesor que se pueden publicar.
+# Los resúmenes van en docs/mediciones/.
+resultados/
+
+# Sistema
+.DS_Store
+Thumbs.db

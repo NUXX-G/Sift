@@ -1,0 +1,6 @@
+id = "T02-cli-contador"
+titulo = "Añadir las opciones --lineas y --caracteres a la CLI de conteo"
+prompt = """Lee README.md de este proyecto: describe dos opciones nuevas de contar.py (--lineas y --caracteres) que todavía no existen. Impleméntalas tal como dice el README para que pasen los tests de tests/. No modifiques los tests. Ejecuta los tests con: python -m pytest -q"""
+comando_verificacion = ["python", "-m", "pytest", "-q"]
+timeout_verificacion_s = 120
+etiquetas = ["python", "feature", "cli"]

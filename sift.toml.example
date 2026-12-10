@@ -1,0 +1,59 @@
+# Copia este fichero como sift.toml (está en .gitignore) y rellena lo marcado con RELLENA.
+# Los valores por defecto los fija cada spec; aquí solo están como referencia.
+
+[proxy]
+host = "127.0.0.1"
+puerto = 8787
+
+[upstream]
+# URL base compatible con OpenAI, incluyendo /v1. RELLENA con la del centro.
+url = "https://RELLENA/v1"
+# Nombre del modelo tal como lo expone el servidor. RELLENA.
+modelo = "RELLENA"
+# Nombre de la variable de entorno con el token (no el token).
+variable_token = "SIFT_UPSTREAM_TOKEN"
+requiere_token = true
+timeout_s = 600
+
+[registro]
+carpeta = "registros"
+guardar_contenido = false
+forzar_usage_en_stream = true
+
+[tokens]
+caracteres_por_token = 4.0
+
+[estrategia]
+# ninguna | recortar | deduplicar | obsoletos | enmascarar | reglas | combinaciones con +
+nombre = "ninguna"
+ventana_protegida = 6
+umbral_activacion = 0
+
+[estrategia.recortar]
+umbral_tokens = 1000
+lineas_inicio = 40
+lineas_final = 40
+patrones = ["error", "fail", "exception", "traceback", "assert", "warning"]
+max_lineas_patron = 60
+
+[estrategia.deduplicar]
+minimo_tokens = 200
+
+[estrategia.obsoletos]
+# Por confirmar con los registros de la fase 2 (ver spec E).
+herramientas_lectura = ["read"]
+herramientas_escritura = ["edit", "write", "patch"]
+argumentos_ruta = ["filePath", "path"]
+
+[estrategia.enmascarar]
+turnos = 8
+
+[bench]
+presupuesto_tokens_ventana = 25000000
+ventana_horas = 3
+estimacion_por_defecto = 1500000
+# Modelo tal como lo conoce OpenCode dentro del benchmark (proveedor/modelo).
+modelo_opencode = "sift/RELLENA"
+# Comando del agente. Marcadores: {prompt} {modelo_opencode} {directorio}
+agente_comando = ["opencode", "run", "--model", "{modelo_opencode}", "{prompt}"]
+timeout_agente_s = 1800

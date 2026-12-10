@@ -1,0 +1,17 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "sift": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Sift",
+      "options": {
+        "baseURL": "{url_proxy}/v1",
+        "apiKey": "sift"
+      },
+      "models": {
+        "{modelo}": { "name": "{modelo}" }
+      }
+    }
+  },
+  "model": "sift/{modelo}"
+}

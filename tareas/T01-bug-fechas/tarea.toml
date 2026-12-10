@@ -1,0 +1,6 @@
+id = "T01-bug-fechas"
+titulo = "Corregir dos bugs en las funciones de fechas"
+prompt = """Los tests de tests/test_fechas.py fallan. Encuentra y corrige los errores en fechas.py para que todos pasen. No modifiques los tests. Ejecuta los tests con: python -m pytest -q"""
+comando_verificacion = ["python", "-m", "pytest", "-q"]
+timeout_verificacion_s = 120
+etiquetas = ["python", "bug", "corta"]
