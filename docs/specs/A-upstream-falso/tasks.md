@@ -8,27 +8,27 @@
 
 ## Grupo 1 · Tests de la feature
 
-- [ ] T-01: Tests de la lógica pura del servidor falso (`falso_servidor.py`)
+- [x] T-01: Tests de la lógica pura del servidor falso (`falso_servidor.py`)
   - Fichero: `tests/test_falso_servidor.py`
-  - Cubre: AC-01, AC-02, AC-03, RF-02, RF-03, RF-07, AC-07, RF-07 (cached_tokens=0 sin clave), EC-06, EC-02, EC-03
+  - Cubre: AC-01, AC-02, AC-03, RF-02, RF-03, RF-07, AC-07, RF-07 (cached_tokens=0 sin clave), EC-06, EC-02, EC-03, RF-08 (estructura)
   - Terminada cuando: los tests existen y fallan por el motivo correcto
 
-- [ ] T-02: Tests de streaming (sin y con `include_usage`)
+- [x] T-02: Tests de streaming (sin y con `include_usage`)
   - Fichero: `tests/test_falso_streaming.py`
   - Cubre: AC-04, RF-04, AC-05, RF-05, AC-06, EC-06 (streaming)
   - Terminada cuando: los tests existen y fallan por el motivo correcto
 
-- [ ] T-03: Tests de las rutas HTTP (`falso_app.py`) con `httpx.ASGITransport`
+- [x] T-03: Tests de las rutas HTTP (`falso_app.py`) con `httpx.ASGITransport`
   - Fichero: `tests/test_falso_app.py`
-  - Cubre: RF-01, RF-02, RF-03, RF-04, RF-06, RF-09, RF-10, AC-08, AC-09, AC-10, EC-01, EC-02, EC-03, EC-05
+  - Cubre: RF-01, RF-02, RF-03, RF-04, RF-06, RF-09, RF-10, AC-08, AC-09, AC-10, EC-01, EC-02, EC-03, EC-05, RF-08 (tiempo real)
   - Terminada cuando: los tests existen y fallan por el motivo correcto
 
-- [ ] T-04: Tests de la CLI (`cli.py`)
+- [x] T-04: Tests de la CLI (`cli.py`)
   - Fichero: `tests/test_cli.py`
   - Cubre: EC-04, RF-11 (modo proceso, puerto por defecto 8790)
   - Terminada cuando: los tests existen y fallan por el motivo correcto
 
-- [ ] T-05: Tests determinismo y reloj
+- [x] T-05: Tests determinismo y reloj
   - Fichero: `tests/test_falso_reloj.py`
   - Cubre: RNF-02, AC-10, RF-12
   - Terminada cuando: los tests existen y fallan por el motivo correcto
