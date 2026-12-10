@@ -481,6 +481,29 @@ async def test_A_RF08_retraso_cero():
         assert elapsed < 1.0  # sin retraso debe ser muy rápido
 
 
+# ---------------------------------------------------------------------------
+# RF-07: cached_tokens se transmite por HTTP
+# ---------------------------------------------------------------------------
+
+@pytest.mark.anyio
+async def test_A_RF07_cached_tokens_http():
+    """A-RF-07-cached: un paso con cached_tokens=100 debe devolver
+    usage.prompt_tokens_details.cached_tokens=100."""
+    guion = {
+        "pasos": [
+            {"tipo": "texto", "contenido": "x", "cached_tokens": 100},
+        ],
+    }
+    app = _crear_app(guion)
+
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        r = await client.post("/v1/chat/completions", json={"messages": [{"role": "user", "content": "hola"}]})
+
+        assert r.status_code == 200
+        j = r.json()
+        assert j["usage"]["prompt_tokens_details"]["cached_tokens"] == 100
+
+
 @pytest.mark.anyio
 async def test_A_RF08_retraso_streaming():
     """A-RF-08-streaming: retraso_ms aplica antes del primer byte en streaming."""

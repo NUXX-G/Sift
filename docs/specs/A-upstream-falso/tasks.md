@@ -35,12 +35,12 @@
 
 ## Grupo 2 · Lógica pura: estimación de tokens y `FalsoServidor` (D-05 a D-08)
 
-- [ ] T-06: Funciones puras de estimación de tokens (`estimar_prompt_tokens`, `estimar_completion_tokens`)
+- [x] T-06: Funciones puras de estimación de tokens (`estimar_prompt_tokens`, `estimar_completion_tokens`)
   - Ficheros: `src/sift/falso_servidor.py`
   - Depende de: T-01
   - Terminada cuando: las dos funciones calculan correctamente y T-01 pasa
 
-- [ ] T-07: Clase `FalsoServidor` con validación de guion, estado y `handle_chat_completion` (texto, herramienta, error, cached_tokens, retraso_ms, contador tool_calls)
+- [x] T-07: Clase `FalsoServidor` con validación de guion, estado y `handle_chat_completion` (texto, herramienta, error, cached_tokens, retraso_ms, contador tool_calls)
   - Ficheros: `src/sift/falso_servidor.py`
   - Depende de: T-06
   - Terminada cuando: `handle_chat_completion` devuelve respuestas correctas en todos los tipos de paso y T-01, T-02 pasan
@@ -49,17 +49,17 @@
 
 ## Grupo 3 · Aplicación FastAPI y streaming SSE (D-02 a D-03)
 
-- [ ] T-08: Rutas `POST /v1/chat/completions` y `GET /v1/models` en la app FastAPI
+- [x] T-08: Rutas `POST /v1/chat/completions` y `GET /v1/models` en la app FastAPI
   - Ficheros: `src/sift/falso_app.py`
   - Depende de: T-07
   - Terminada cuando: las dos rutas devuelven respuestas correctas y T-03 pasa
 
-- [ ] T-09: Streaming SSE (fragmentos, tool_calls, `include_usage`, `data: [DONE]`)
+- [x] T-09: Streaming SSE (fragmentos, tool_calls, `include_usage`, `data: [DONE]`)
   - Ficheros: `src/sift/falso_app.py`
   - Depende de: T-08
   - Terminada cuando: el streaming pasa todos los casos y T-02 pasa
 
-- [ ] T-10: Ruta `GET /_falso/peticiones` y registro de todas las peticiones (incluidas errores)
+- [x] T-10: Ruta `GET /_falso/peticiones` y registro de todas las peticiones (incluidas errores)
   - Ficheros: `src/sift/falso_app.py`
   - Depende de: T-08
   - Terminada cuando: el registro devuelve todas las peticiones en orden y T-03 pasa
@@ -68,17 +68,17 @@
 
 ## Grupo 4 · CLI (`sift falso`) e integración final (D-01, D-08)
 
-- [ ] T-11: Subcomando `falso` con `--guion` y `--puerto` en `cli.py`
+- [x] T-11: Subcomando `falso` con `--guion` y `--puerto` en `cli.py`
   - Ficheros: `src/sift/cli.py`
   - Depende de: T-07
   - Terminada cuando: `argparse` parsea correctamente y T-04 pasa
 
-- [ ] T-12: Validación del guion JSON (EC-04: invalid JSON, no pasos, tipo desconocido, campos faltantes → exit(2) + stderr)
+- [x] T-12: Validación del guion JSON (EC-04: invalid JSON, no pasos, tipo desconocido, campos faltantes → exit(2) + stderr)
   - Ficheros: `src/sift/cli.py`
   - Depende de: T-11
   - Terminada cuando: los errores de guion se manejan y T-04 pasa
 
-- [ ] T-13: `servir()` con `uvicorn.run(host="127.0.0.1", port=puerto)` y flujo completo CLI → FastAPI → FalsoServidor
+- [x] T-13: `servir()` con `uvicorn.run(host="127.0.0.1", port=puerto)` y flujo completo CLI → FastAPI → FalsoServidor
   - Ficheros: `src/sift/cli.py`, `src/sift/falso_app.py`
   - Depende de: T-09, T-12
   - Terminada cuando: `sift falso --guion datos.json` arranca y sirve correctamente

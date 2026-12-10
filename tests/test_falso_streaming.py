@@ -227,3 +227,34 @@ def test_A_RF05_sin_include_usage_no_usage():
 
     for evento in resultado:
         assert not (evento.get("choices") == [] and "usage" in evento)
+
+
+# ---------------------------------------------------------------------------
+# RF-04: tamano_fragmento por defecto (20) cuando no está en el guion
+# ---------------------------------------------------------------------------
+
+def test_A_RF04_tamano_fragmento_por_defecto():
+    """A-RF-04-default: sin tamano_fragmento en guion, el por defecto es 20 y el contenido
+    de 45 caracteres se fragmenta en 20, 20 y 5."""
+    from sift.falso_servidor import FalsoServidor
+
+    texto_45 = "012345678901234567890123456789012345678901234"
+    guion = {"pasos": [{"tipo": "texto", "contenido": texto_45}]}
+    servidor = FalsoServidor(guion, reloj=lambda: 0)
+    resultado = servidor.handle_chat_completion(_petición(), streaming=True, incluir_usage=False)
+
+    # Extraer fragmentos de contenido
+    fragmentos_raw: list[str] = []
+    for evento in resultado:
+        contenido_delta = evento.get("delta", {}).get("content")
+        if contenido_delta:
+            fragmentos_raw.append(contenido_delta)
+
+    # Deben ser 3 fragmentos de 20, 20, 5
+    assert len(fragmentos_raw) == 3
+    assert fragmentos_raw[0] == texto_45[0:20]
+    assert fragmentos_raw[1] == texto_45[20:40]
+    assert fragmentos_raw[2] == texto_45[40:45]
+
+    # Unir debe dar el original
+    assert "".join(fragmentos_raw) == texto_45
