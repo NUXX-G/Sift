@@ -68,10 +68,10 @@ async def test_B_AC04_chunk_message():
         estrategia=cargar("ninguna"),
         upstream_url="http://127.0.0.1:8790",
         token="abc",
-        cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
+        cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso), base_url='http://test'),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
         async with client.stream(
             "POST",
             "/v1/chat/completions",
@@ -120,10 +120,10 @@ async def test_B_AC05_usage_chunk():
         estrategia=cargar("ninguna"),
         upstream_url="http://127.0.0.1:8790",
         token="abc",
-        cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
+        cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso), base_url='http://test'),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
         async with client.stream(
             "POST",
             "/v1/chat/completions",
@@ -164,10 +164,10 @@ async def test_B_RF06_stream_true():
         estrategia=cargar("ninguna"),
         upstream_url="http://127.0.0.1:8790",
         token="abc",
-        cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
+        cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso), base_url='http://test'),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
         r = await client.post(
             "/v1/chat/completions",
             json={
@@ -197,10 +197,10 @@ async def test_B_RF06_stream_false():
         estrategia=cargar("ninguna"),
         upstream_url="http://127.0.0.1:8790",
         token="abc",
-        cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
+        cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso), base_url='http://test'),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
         r = await client.post(
             "/v1/chat/completions",
             json={
@@ -232,10 +232,10 @@ async def test_B_RF12_fragmentos_streaming():
         estrategia=cargar("ninguna"),
         upstream_url="http://127.0.0.1:8790",
         token="abc",
-        cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
+        cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso), base_url='http://test'),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
         async with client.stream(
             "POST",
             "/v1/chat/completions",
@@ -278,10 +278,10 @@ async def test_B_EC06_stream_usage_false():
         estrategia=cargar("ninguna"),
         upstream_url="http://127.0.0.1:8790",
         token="abc",
-        cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
+        cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso), base_url='http://test'),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
         async with client.stream(
             "POST",
             "/v1/chat/completions",
@@ -320,10 +320,10 @@ async def test_B_RF12_evento_done():
         estrategia=cargar("ninguna"),
         upstream_url="http://127.0.0.1:8790",
         token="abc",
-        cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
+        cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso), base_url='http://test'),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
         async with client.stream(
             "POST",
             "/v1/chat/completions",
@@ -359,10 +359,10 @@ async def test_B_RF06_eventos_sse():
         estrategia=cargar("ninguna"),
         upstream_url="http://127.0.0.1:8790",
         token="abc",
-        cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
+        cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso), base_url='http://test'),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
         async with client.stream(
             "POST",
             "/v1/chat/completions",
@@ -394,10 +394,10 @@ async def test_B_EC06_sin_stream():
         estrategia=cargar("ninguna"),
         upstream_url="http://127.0.0.1:8790",
         token="abc",
-        cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
+        cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso), base_url='http://test'),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
         r = await client.post(
             "/v1/chat/completions",
             json={"messages": [{"role": "user", "content": "x"}]},
@@ -427,10 +427,10 @@ async def test_B_EC06_stream_options_sin_include():
         estrategia=cargar("ninguna"),
         upstream_url="http://127.0.0.1:8790",
         token="abc",
-        cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
+        cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso), base_url='http://test'),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
         async with client.stream(
             "POST",
             "/v1/chat/completions",
