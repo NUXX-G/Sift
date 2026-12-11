@@ -6,7 +6,7 @@ Las features siguen el orden de las fases de `docs/contexto/fases.md`: cada bloq
 
 | # | Feature | Carpeta | Fase | Estado |
 |---|---------|---------|------|--------|
-| A | Upstream falso para pruebas | A-upstream-falso/ | 1 · Construir | 🔜 Aprobada |
+| A | Upstream falso para pruebas | A-upstream-falso/ | 1 · Construir | ✅ Implementada |
 | B | Proxy transparente | B-proxy-transparente/ | 1 · Construir | 🔜 Aprobada |
 | C | Registro y desglose de tokens | C-registro-tokens/ | 1 · Construir | 🔜 Aprobada |
 | D | Harness de benchmark | D-harness-benchmark/ | 3 · Construir | 👀 En revisión |
