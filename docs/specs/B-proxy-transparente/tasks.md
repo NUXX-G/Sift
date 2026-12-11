@@ -40,14 +40,14 @@
 
 ## Grupo 2 · Config y validación (D-03, D-01, D-15)
 
-- [ ] T-02: `config.py` — lectura de TOML, fusión con CLI, validación
+- [x] T-02: `config.py` — lectura de TOML, fusión con CLI, validación
   - Ficheros: `src/sift/config.py`
   - Depende de: T-01
   - Terminada cuando: los tests de T-01 pasan
 
 ## Grupo 3 · Estrategia `ninguna` y punto de extensión (D-04, D-05)
 
-- [ ] T-03: `estrategia_ninguna.py` y `estrategia.py` — pasaje de mensajes y carga por nombre
+- [x] T-03: `estrategia_ninguna.py` y `estrategia.py` — pasaje de mensajes y carga por nombre
   - Ficheros: `src/sift/estrategia_ninguna.py`, `src/sift/estrategia.py`
   - Depende de: T-02
   - Terminada cuando: los tests de T-02 pasan
