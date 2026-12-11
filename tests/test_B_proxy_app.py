@@ -6,8 +6,6 @@ Cubre: RF-01, RF-02, RF-03, RF-04, RF-05, RF-07, RF-08, RF-09,
 """
 
 import json
-import sys
-import os
 import pytest
 import httpx
 
@@ -58,6 +56,15 @@ def _crear_upstream(guion: dict):
     return crear_falso_app(guion)
 
 
+async def _peticiones_upstream(falso):
+    """Consultar la ruta pública /_falso/peticiones del servidor falso."""
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=falso),
+    ) as client:
+        r = await client.get("http://127.0.0.1:8790/_falso/peticiones")
+        return r.json()
+
+
 # ---------------------------------------------------------------------------
 # Import
 # ---------------------------------------------------------------------------
@@ -87,7 +94,7 @@ async def test_B_AC01_respuesta_texto():
         cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         r = await client.post(
             "/v1/chat/completions",
             json={"messages": [{"role": "user", "content": "x"}]},
@@ -118,7 +125,7 @@ async def test_B_AC02_token_override():
         cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         r = await client.post(
             "/v1/chat/completions",
             json={"messages": [{"role": "user", "content": "x"}]},
@@ -128,12 +135,8 @@ async def test_B_AC02_token_override():
         assert r.status_code == 200
 
         # Verificar que el upstream recibió el token correcto
-        peticiones = falso._servidor.listar_peticiones()
+        peticiones = await _peticiones_upstream(falso)
         assert len(peticiones) > 0
-        # Las cabeceras del upstream no se guardan tal cual, pero
-        # el upstream falso las guarda en la petición
-        # En su lugar, verificamos que el flujo completó con éxito
-        # (si el token no se pasó, el upstream podría fallar)
         assert r.status_code == 200
 
 
@@ -166,7 +169,7 @@ async def test_B_AC03_cuerpo_completo():
         "x_extra": 1,
     }
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         r = await client.post(
             "/v1/chat/completions",
             json=cuerpo,
@@ -175,7 +178,7 @@ async def test_B_AC03_cuerpo_completo():
         assert r.status_code == 200
 
         # Verificar que el upstream recibió el cuerpo completo
-        peticiones = falso._servidor.listar_peticiones()
+        peticiones = await _peticiones_upstream(falso)
         assert len(peticiones) > 0
         recibido = peticiones[-1]["cuerpo"]
         assert recibido["tools"] == cuerpo["tools"]
@@ -205,7 +208,7 @@ async def test_B_AC06_error_429():
         cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         r = await client.post(
             "/v1/chat/completions",
             json={"messages": [{"role": "user", "content": "x"}]},
@@ -236,7 +239,7 @@ async def test_B_AC07_models():
         cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         r = await client.get("/v1/models")
 
         assert r.status_code == 200
@@ -262,7 +265,7 @@ async def test_B_AC08_salud_con_etiqueta():
         token="abc",
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         r = await client.get("/_sift/salud")
 
         assert r.status_code == 200
@@ -293,7 +296,7 @@ async def test_B_AC09_sin_authorization():
         cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         r = await client.post(
             "/v1/chat/completions",
             json={"messages": [{"role": "user", "content": "x"}]},
@@ -302,7 +305,7 @@ async def test_B_AC09_sin_authorization():
         assert r.status_code == 200
 
         # Verificar que el upstream recibió petición sin Authorization
-        peticiones = falso._servidor.listar_peticiones()
+        peticiones = await _peticiones_upstream(falso)
         if peticiones:
             # La petición del upstream no debería tener Authorization
             # en el header si requiere_token=false
@@ -329,7 +332,7 @@ async def test_B_RF01_reenvio_chat():
         cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         r = await client.post(
             "/v1/chat/completions",
             json={"messages": [{"role": "user", "content": "¿Qué hora es?"}]},
@@ -360,7 +363,7 @@ async def test_B_RF02_authorization_bearer():
         cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         r = await client.post(
             "/v1/chat/completions",
             json={"messages": [{"role": "user", "content": "x"}]},
@@ -369,7 +372,7 @@ async def test_B_RF02_authorization_bearer():
 
         assert r.status_code == 200
         # El proxy reemplazó el token del cliente
-        peticiones = falso._servidor.listar_peticiones()
+        peticiones = await _peticiones_upstream(falso)
         # Si hay peticiones registradas, el proxy pasó algo al upstream
 
 
@@ -393,7 +396,7 @@ async def test_B_RF03_cabeceras_reenviadas():
         cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         r = await client.post(
             "/v1/chat/completions",
             json={"messages": [{"role": "user", "content": "x"}]},
@@ -434,13 +437,13 @@ async def test_B_RF04_cuerpo_identico():
         "extra_field": 42,
     }
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         await client.post(
             "/v1/chat/completions",
             json=cuerpo_original,
         )
 
-    peticiones = falso._servidor.listar_peticiones()
+    peticiones = await _peticiones_upstream(falso)
     recibido = peticiones[-1]["cuerpo"]
     assert recibido == cuerpo_original
 
@@ -465,7 +468,7 @@ async def test_B_RF05_respuesta_igual():
         cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         r = await client.post(
             "/v1/chat/completions",
             json={"messages": [{"role": "user", "content": "x"}]},
@@ -498,7 +501,7 @@ async def test_B_RF07_error_upstream():
         cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         r = await client.post(
             "/v1/chat/completions",
             json={"messages": [{"role": "user", "content": "x"}]},
@@ -529,7 +532,7 @@ async def test_B_RF08_models_reenvio():
         cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         r = await client.get("/v1/models")
 
         assert r.status_code == 200
@@ -553,7 +556,7 @@ async def test_B_RF09_salud():
         token="abc",
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         r = await client.get("/_sift/salud")
 
         assert r.status_code == 200
@@ -579,7 +582,7 @@ async def test_B_RF09_salud_no_llama_upstream():
         # Sin cliente: debería funcionar sin red
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         r = await client.get("/_sift/salud")
         assert r.status_code == 200
 
@@ -598,7 +601,7 @@ async def test_B_EC04_json_invalido():
         token="abc",
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         r = await client.post(
             "/v1/chat/completions",
             content="esto no es json",
@@ -632,7 +635,7 @@ async def test_B_EC05_sin_messages():
         cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         r = await client.post(
             "/v1/chat/completions",
             json={"not_messages": "value"},
@@ -664,7 +667,7 @@ async def test_B_EC05_messages_no_lista():
         cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         r = await client.post(
             "/v1/chat/completions",
             json={"messages": "no es lista"},
@@ -689,7 +692,7 @@ async def test_B_EC07_ruta_desconocida():
         token="abc",
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         r = await client.get("/v1/other")
 
         assert r.status_code == 404
@@ -708,11 +711,10 @@ async def test_B_EC02_proxy_502():
     """B-EC-02: proxy devuelve 502 cuando el upstream no responde."""
     from sift.estrategia import cargar
 
-    class NoConnectTransport(httpx.BaseTransport):
-        async def handle_async_request(self, request):
-            raise httpx.ConnectError("No se puede conectar")
+    def no_conectar(request):
+        raise httpx.ConnectError("No se puede conectar")
 
-    cliente = httpx.AsyncClient(transport=NoConnectTransport())
+    cliente = httpx.AsyncClient(transport=httpx.MockTransport(no_conectar))
 
     try:
         app = _crear_proxy(
@@ -721,7 +723,7 @@ async def test_B_EC02_proxy_502():
             cliente=cliente,
         )
 
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
             r = await client.post(
                 "/v1/chat/completions",
                 json={"messages": [{"role": "user", "content": "x"}]},
@@ -740,13 +742,14 @@ async def test_B_EC02_proxy_502():
 
 @pytest.mark.anyio
 async def test_B_EC08_estrategia_invalida_app():
-    """B-EC-08: cargar('inválida') lanza SystemExit(2)."""
-    from sift.estrategia import cargar
+    """B-EC-08: cargar('inválida') lanza EstrategiaDesconocida."""
+    from sift.estrategia import cargar, EstrategiaDesconocida
 
-    with pytest.raises(SystemExit) as exc:
+    with pytest.raises(EstrategiaDesconocida) as exc_info:
         cargar("inválida")
 
-    assert exc.value.code == 2
+    assert exc_info.value.codigo == "estrategia_desconocida"
+    assert exc_info.value.mensaje == "La estrategia inválida no existe"
 
 
 # ---------------------------------------------------------------------------
@@ -770,7 +773,7 @@ async def test_B_RNF01_token_no_respuesta():
         cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         r = await client.post(
             "/v1/chat/completions",
             json={"messages": [{"role": "user", "content": "x"}]},
@@ -801,7 +804,7 @@ async def test_B_RNF01_token_no_body():
         cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         r = await client.post(
             "/v1/chat/completions",
             json={"messages": [{"role": "user", "content": "x"}]},
@@ -832,7 +835,7 @@ async def test_B_RF06_streaming_detect():
         cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         r = await client.post(
             "/v1/chat/completions",
             json={"messages": [{"role": "user", "content": "x"}], "stream": True},
@@ -864,10 +867,10 @@ async def test_B_RF04_minimo():
 
     cuerpo = {"messages": [{"role": "user", "content": "x"}]}
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         await client.post("/v1/chat/completions", json=cuerpo)
 
-    peticiones = falso._servidor.listar_peticiones()
+    peticiones = await _peticiones_upstream(falso)
     assert peticiones[-1]["cuerpo"] == cuerpo
 
 
@@ -885,7 +888,7 @@ async def test_B_AC08_salud_sin_etiqueta():
         token="abc",
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         r = await client.get("/_sift/salud")
         body = r.json()
         assert body["etiqueta"] is None
@@ -911,7 +914,7 @@ async def test_B_AC09_sin_token_upstream():
         cliente=httpx.AsyncClient(transport=httpx.ASGITransport(app=falso)),
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         r = await client.post(
             "/v1/chat/completions",
             json={"messages": [{"role": "user", "content": "x"}]},

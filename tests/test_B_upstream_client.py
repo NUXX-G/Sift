@@ -38,16 +38,11 @@ async def test_B_EC02_connect_error():
     # Crear proxy con cliente que apunta a puerto inexistente (0 es ilegal, no conecta)
     estrategia = cargar("ninguna")
 
-    # Usar un transport que simule error de conexión:
-    # Inyectamos un cliente que siempre lanza ConnectError
-    class NoConnectTransport(httpx.BaseTransport):
-        def handle_request(self, request):
-            raise httpx.ConnectError("No se puede conectar")
+    # Usar MockTransport para simular error de conexión:
+    def no_conectar(request):
+        raise httpx.ConnectError("No se puede conectar")
 
-        async def handle_async_request(self, request):
-            raise httpx.ConnectError("No se puede conectar")
-
-    cliente = httpx.AsyncClient(transport=NoConnectTransport())
+    cliente = httpx.AsyncClient(transport=httpx.MockTransport(no_conectar))
 
     try:
         app = crear_app(
@@ -57,7 +52,7 @@ async def test_B_EC02_connect_error():
             cliente=cliente,
         )
 
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
             r = await client.post(
                 "/v1/chat/completions",
                 json={"messages": [{"role": "user", "content": "x"}]},
@@ -85,14 +80,10 @@ async def test_B_EC03_connect_timeout():
 
     estrategia = cargar("ninguna")
 
-    class TimeoutTransport(httpx.BaseTransport):
-        def handle_request(self, request):
-            raise httpx.ConnectTimeout("timeout")
+    def timeout_desconect(request):
+        raise httpx.ConnectTimeout("timeout")
 
-        async def handle_async_request(self, request):
-            raise httpx.ConnectTimeout("timeout")
-
-    cliente = httpx.AsyncClient(transport=TimeoutTransport())
+    cliente = httpx.AsyncClient(transport=httpx.MockTransport(timeout_desconect))
 
     try:
         app = crear_app(
@@ -103,7 +94,7 @@ async def test_B_EC03_connect_timeout():
             upstream_timeout_s=0.001,
         )
 
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
             r = await client.post(
                 "/v1/chat/completions",
                 json={"messages": [{"role": "user", "content": "x"}]},
@@ -142,11 +133,10 @@ async def test_B_EC02_mensaje_exacto():
     from sift.proxy_app import crear_app
     from sift.estrategia import cargar
 
-    class NoConnectTransport(httpx.BaseTransport):
-        async def handle_async_request(self, request):
-            raise httpx.ConnectError("No se puede conectar")
+    def no_conectar(request):
+        raise httpx.ConnectError("No se puede conectar")
 
-    cliente = httpx.AsyncClient(transport=NoConnectTransport())
+    cliente = httpx.AsyncClient(transport=httpx.MockTransport(no_conectar))
 
     try:
         app = crear_app(
@@ -155,7 +145,7 @@ async def test_B_EC02_mensaje_exacto():
             cliente=cliente,
         )
 
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
             r = await client.post(
                 "/v1/chat/completions",
                 json={"messages": [{"role": "user", "content": "x"}]},
@@ -174,11 +164,10 @@ async def test_B_EC03_mensaje_exacto():
     from sift.proxy_app import crear_app
     from sift.estrategia import cargar
 
-    class TimeoutTransport(httpx.BaseTransport):
-        async def handle_async_request(self, request):
-            raise httpx.ConnectTimeout("timeout")
+    def timeout_desconect(request):
+        raise httpx.ConnectTimeout("timeout")
 
-    cliente = httpx.AsyncClient(transport=TimeoutTransport())
+    cliente = httpx.AsyncClient(transport=httpx.MockTransport(timeout_desconect))
 
     try:
         app = crear_app(
@@ -187,7 +176,7 @@ async def test_B_EC03_mensaje_exacto():
             cliente=cliente,
         )
 
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
             r = await client.post(
                 "/v1/chat/completions",
                 json={"messages": [{"role": "user", "content": "x"}]},
