@@ -11,10 +11,11 @@ import pytest
 # ---------------------------------------------------------------------------
 
 def test_B_import():
-    """B-import: existen las funciones de estrategia."""
-    from sift.estrategia import cargar, pasaje_mensajes
+    """B-import: existen las funciones y excepción de estrategia."""
+    from sift.estrategia import cargar, pasaje_mensajes, EstrategiaDesconocida
     assert callable(cargar)
     assert callable(pasaje_mensajes)
+    assert isinstance(EstrategiaDesconocida(""), Exception)
 
 
 def test_B_import_estrategia_ninguna():
@@ -66,27 +67,31 @@ def test_B_RF10_pasaje_no_mutante():
 
 
 # ---------------------------------------------------------------------------
-# EC-08: cargar con nombre desconocido → SystemExit(2)
+# EC-08: cargar con nombre desconocido → EstrategiaDesconocida
 # ---------------------------------------------------------------------------
 
 def test_B_EC08_cargar_desconocida():
-    """B-EC-08: cargar('zlib') lanza SystemExit(2) con código de error."""
-    from sift.estrategia import cargar
+    """B-EC-08: cargar('zlib') lanza EstrategiaDesconocida con código y mensaje."""
+    from sift.estrategia import cargar, EstrategiaDesconocida
 
-    with pytest.raises(SystemExit) as exc:
+    with pytest.raises(EstrategiaDesconocida) as exc_info:
         cargar("zlib")
 
-    assert exc.value.code == 2
+    exc = exc_info.value
+    assert exc.codigo == "estrategia_desconocida"
+    assert exc.mensaje == "La estrategia zlib no existe"
 
 
 def test_B_EC08_cargar_vacia():
-    """B-EC-08: cargar('') lanza SystemExit(2)."""
-    from sift.estrategia import cargar
+    """B-EC-08: cargar('') lanza EstrategiaDesconocida con código y mensaje."""
+    from sift.estrategia import cargar, EstrategiaDesconocida
 
-    with pytest.raises(SystemExit) as exc:
+    with pytest.raises(EstrategiaDesconocida) as exc_info:
         cargar("")
 
-    assert exc.value.code == 2
+    exc = exc_info.value
+    assert exc.codigo == "estrategia_desconocida"
+    assert exc.mensaje == "La estrategia  no existe"
 
 
 # ---------------------------------------------------------------------------

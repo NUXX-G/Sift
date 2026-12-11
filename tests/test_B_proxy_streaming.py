@@ -15,12 +15,13 @@ def _guion_texto(contenido: str) -> dict:
     return {"pasos": [{"tipo": "texto", "contenido": contenido}]}
 
 
-def _guion_chunk(textos: list[str]) -> dict:
-    """Guion que devuelve chunks individuales en streaming."""
-    pasos = []
-    for texto in textos:
-        pasos.append({"tipo": "chunk", "contenido": texto})
-    return {"pasos": pasos}
+def _guion_texto_fragmentado(
+    contenido: str, tamano_fragmento: int = 20,
+) -> dict:
+    """Guion con un paso de tipo texto; el upstream falso se encarga de
+    fragmentar la respuesta en streaming según tamano_fragmento."""
+    return {"pasos": [{"tipo": "texto", "contenido": contenido}],
+            "tamano_fragmento": tamano_fragmento}
 
 
 def _crear_proxy(estrategia, etiqueta=None, upstream_url="",
@@ -60,7 +61,7 @@ async def test_B_AC04_chunk_message():
     from sift.estrategia import cargar
     from sift.falso_app import crear_app as crear_falso_app
 
-    guion = _guion_chunk(["Primer", " segundo", " trozo"])
+    guion = _guion_texto_fragmentado("Primer segundo trozo", tamano_fragmento=10)
     falso = _crear_upstream(guion)
 
     app = _crear_proxy(
@@ -224,7 +225,7 @@ async def test_B_RF12_fragmentos_streaming():
     from sift.estrategia import cargar
     from sift.falso_app import crear_app as crear_falso_app
 
-    guion = _guion_chunk(["A", "B", "C"])
+    guion = _guion_texto_fragmentado("ABC", tamano_fragmento=1)
     falso = _crear_upstream(guion)
 
     app = _crear_proxy(
@@ -351,7 +352,7 @@ async def test_B_RF06_eventos_sse():
     from sift.estrategia import cargar
     from sift.falso_app import crear_app as crear_falso_app
 
-    guion = _guion_chunk(["x"])
+    guion = _guion_texto_fragmentado("x", tamano_fragmento=1)
     falso = _crear_upstream(guion)
 
     app = _crear_proxy(
