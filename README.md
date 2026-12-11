@@ -77,7 +77,7 @@ sift bench-informe resultados/ronda1
 
 | Feature | Estado |
 |---------|--------|
-| A · Upstream falso | 🔜 Aprobada |
+| A · Upstream falso | ✅ Implementada |
 | B · Proxy transparente | 🔜 Aprobada |
 | C · Registro de tokens | 🔜 Aprobada |
 | D · Harness de benchmark | 👀 En revisión |

@@ -5,7 +5,7 @@
 | Campo   | Valor |
 |---------|-------|
 | Feature | Upstream falso para pruebas |
-| Estado  | Aprobada |
+| Estado  | Implementada |
 | Versión | 1.0 |
 
 ## Contexto
