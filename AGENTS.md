@@ -40,3 +40,7 @@ Sift es un proxy compatible con la API de OpenAI que se pone entre un agente (Op
 - No cambies el estado de una spec ni del índice: lo cambia una persona.
 - No modifiques los tests para que pasen.
 - No modifiques nada dentro de `tareas/`.
+- No parchees librerías (monkey-patching) ni en src/ ni en tests/.
+- Los tests no acceden a atributos privados (que empiezan por _) de otros módulos.
+- No crees scripts auxiliares para escribir ficheros: edita los ficheros directamente.
+- Si un test parece mal escrito, para y explícalo. Nunca adaptes el código a un test incorrecto.
