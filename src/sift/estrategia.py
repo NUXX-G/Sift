@@ -10,6 +10,24 @@ import sys
 from typing import Callable
 
 
+# ---------------------------------------------------------------------------
+# Excepción propia para estrategias desconocidas
+# ---------------------------------------------------------------------------
+
+
+class EstrategiaDesconocida(Exception):
+    """Excepción que indica que una estrategia no está registrada.
+
+    Atributos:
+        codigo: identificador corto del error.
+        mensaje: descripción legible para persona.
+    """
+
+    def __init__(self, nombre: str) -> None:
+        self.codigo = "estrategia_desconocida"
+        self.mensaje = f"La estrategia {nombre} no existe"
+
+
 # Registro interno de estrategias por nombre
 _estrategias: dict[str, Callable[[list[dict]], list[dict]]] = {}
 
@@ -34,14 +52,10 @@ _registrar("ninguna", __import__("sift.estrategia_ninguna", fromlist=["pasaje_ni
 def cargar(nombre: str) -> Callable[[list[dict]], list[dict]]:
     """Dado un nombre, devuelve la función de pasaje correspondiente.
 
-    Lanza ``SystemExit(2)`` si el nombre no existe.
+    Lanza ``EstrategiaDesconocida`` si el nombre no existe.
     """
     if nombre not in _estrategias:
-        print(
-            f"error: estrategia_desconocida: La estrategia {nombre} no existe",
-            file=sys.stderr,
-        )
-        sys.exit(2)
+        raise EstrategiaDesconocida(nombre)
     return _estrategias[nombre]
 
 
