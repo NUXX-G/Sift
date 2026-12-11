@@ -4,7 +4,7 @@
 |---------|-------|
 | Feature | Proxy transparente |
 | Plan    | plan.md |
-| Estado  | Aprobadas · Aprobadas |
+| Estado  | Aprobadas |
 
 ## Grupo 1 · Tests de la feature
 

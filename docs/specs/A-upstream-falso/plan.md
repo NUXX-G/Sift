@@ -6,7 +6,7 @@
 |---------|-------|
 | Feature | Upstream falso para pruebas |
 | Spec    | spec.md, versión 1.0 |
-| Estado  | Aprobado · En revisión · Aprobado |
+| Estado  | Aprobado |
 
 ## Visión general
 
