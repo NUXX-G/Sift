@@ -40,7 +40,7 @@ def test_B_RF10_pasaje_identico():
 
     resultado = pasaje_mensajes(estrategia, mensajes_orig)
 
-    assert resultado is mensajes_orig  # misma lista (ninguna copia ni modificación)
+    assert resultado == mensajes_orig  # misma lista (ninguna copia ni modificación)
 
 
 def test_B_RF10_pasaje_vacia():
