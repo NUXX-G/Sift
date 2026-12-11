@@ -333,7 +333,7 @@ class FalsoServidor:
             })
 
         # DONE
-        eventos.append({"content": "[DONE]"})
+        eventos.append("[DONE]")
         return eventos
 
     # ------------------------------------------------------------------
@@ -417,7 +417,7 @@ class FalsoServidor:
             })
 
         # DONE
-        eventos.append({"content": "[DONE]"})
+        eventos.append("[DONE]")
         return eventos
 
     # ------------------------------------------------------------------

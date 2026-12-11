@@ -67,9 +67,9 @@ def crear_app(
             )
 
         streaming = cuerpo.get("stream", False)
-        incluir_usage = cuerpo.get("logprobs") is not None or cuerpo.get(
-            "top_logprobs"
-        ) is not None
+        incluir_usage = (
+            cuerpo.get("stream_options", {}).get("include_usage") is True
+        )
 
         try:
             respuesta = servidor.handle_chat_completion(cuerpo, streaming, incluir_usage)
@@ -109,9 +109,11 @@ def crear_app(
         if streaming:
             # Devolver como StreamingResponse
             async def event_stream():
-                for evento in respuesta:  # lista de dicts
-                    yield f"data: {json.dumps(evento, ensure_ascii=False)}\n\n"
-                # El DONE ya viene en la lista
+                for evento in respuesta:  # lista de dicts y el DONE
+                    if evento == "[DONE]":
+                        yield "data: [DONE]\n\n"
+                    else:
+                        yield f"data: {json.dumps(evento, ensure_ascii=False)}\n\n"
                 return
             return StreamingResponse(
                 event_stream(),
