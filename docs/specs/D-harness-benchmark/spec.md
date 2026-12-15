@@ -6,7 +6,7 @@
 |---------|-------|
 | Feature | Harness de benchmark |
 | Estado  | En revisión |
-| Versión | 0.9 |
+| Versión | 0.10 |
 
 ## Contexto
 
@@ -39,14 +39,14 @@ El fichero `bench/opencode.plantilla.json` es la configuración que se escribe e
 - RF-01: El sistema deberá ofrecer `sift bench --salida <carpeta> --estrategias <e1,e2,...> [--tareas <carpeta>] [--solo <id1,id2,...>] [--repeticiones <n>] [--nota <texto>] [--config <fichero>] [--plan] [--conservar]`. Por defecto `--tareas tareas` y `--repeticiones 1`.
 - RF-02: El sistema deberá identificar cada ejecución como `<id_tarea>__<estrategia>__r<repetición>` y recorrerlas en este orden: por repetición (de 1 a n), dentro de ella por tarea (orden alfabético de `id`) y dentro de ella por estrategia (en el orden de `--estrategias`). Así el ruido por la carga del servidor se reparte entre estrategias.
 - RF-03: Para cada ejecución, el sistema deberá: (1) copiar `repo/` a una carpeta temporal nueva; (2) ejecutar allí `git init`, añadir todo y hacer un commit; (3) escribir `opencode.json` a partir de la plantilla; (4) arrancar una instancia de Sift con la estrategia de la ejecución, la etiqueta igual al identificador de la ejecución, la carpeta de registros `<salida>/registros/` y un puerto libre, y esperar a que `GET /_sift/salud` responda; (5) ejecutar `bench.agente_comando` en la carpeta temporal sustituyendo `{prompt}`, `{modelo_opencode}`, `{directorio}` y `{url_proxy}`, con un tiempo máximo de `bench.timeout_agente_s`, guardando `stdout` y `stderr` en `<salida>/logs/<id_ejecucion>.txt`; (6) parar Sift; (7) copiar `verificacion/` encima del proyecto si existe; (8) ejecutar `comando_verificacion` con su tiempo máximo; (9) añadir el resultado a `<salida>/ejecuciones.jsonl`; (10) borrar la carpeta temporal salvo con `--conservar`.
-- RF-04: Cada línea de `ejecuciones.jsonl` deberá tener: `id`, `tarea`, `estrategia`, `repeticion`, `exito` (verificación con código 0), `motivo_fallo` (null, `verificacion_fallida`, `timeout_agente`, `timeout_verificacion` o `error_proxy`), `codigo_salida_agente`, `duracion_s`, `n_peticiones`, `prompt_tokens`, `completion_tokens`, `cached_tokens` (null si ninguna petición lo trae), `tokens_entrada_estimados`, `tokens_salida_estimados`, `ttft_medio_ms`, `inicio`, `fin` (ISO 8601) y `version_sift`. Las cifras de tokens y peticiones salen de los registros de Sift con la etiqueta de la ejecución.
+- RF-04: Cada línea de `ejecuciones.jsonl` deberá tener: `id`, `tarea`, `estrategia`, `repeticion`, `exito` (verificación con código 0), `motivo_fallo` (null, `verificacion_fallida`, `timeout_agente`, `timeout_verificacion` o `error_proxy`), `codigo_salida_agente`, `duracion_s`, `n_peticiones`, `prompt_tokens`, `completion_tokens`, `cached_tokens` (null si ninguna petición lo trae), `tokens_equivalentes` (suma de los de sus peticiones, feature C), `tokens_entrada_estimados`, `tokens_salida_estimados`, `ttft_medio_ms`, `inicio`, `fin` (ISO 8601) y `version_sift`. Las cifras de tokens y peticiones salen de los registros de Sift con la etiqueta de la ejecución.
 - RF-05: Cuando se lance de nuevo con la misma `--salida`, el sistema deberá saltarse las ejecuciones que ya tienen línea en `ejecuciones.jsonl` y seguir con las demás.
-- RF-06: Antes de cada ejecución, el sistema deberá sumar `prompt_tokens + completion_tokens` de las ejecuciones de `ejecuciones.jsonl` cuyo `fin` esté dentro de las últimas `bench.ventana_horas` horas, más una estimación de la ejecución siguiente (la media de las ejecuciones anteriores de esa misma tarea o, si no hay, `bench.estimacion_por_defecto`). Si el total supera `bench.presupuesto_tokens_ventana`, deberá parar sin empezar esa ejecución.
+- RF-06: Antes de cada ejecución, el sistema deberá sumar los `tokens_equivalentes` de las ejecuciones de `ejecuciones.jsonl` cuyo `fin` esté dentro de la ventana actual del gateway (ventanas fijas de `bench.ventana_horas` horas contadas desde `bench.referencia_renovacion_utc`), más una estimación de la ejecución siguiente (la media de las ejecuciones anteriores de esa misma tarea o, si no hay, `bench.estimacion_por_defecto`). Si el total supera `bench.presupuesto_tokens_ventana`, deberá parar sin empezar esa ejecución.
 - RF-07: Cada vez que se lance, el sistema deberá añadir a `<salida>/invocaciones.jsonl` una línea con la hora, la versión de Sift, el commit de Git del repositorio de Sift (o null), los argumentos, la configuración del upstream sin el token, el modelo y la `--nota`.
 - RF-08: Con `--plan`, el sistema deberá mostrar las ejecuciones pendientes en orden y los tokens estimados en total, sin ejecutar nada ni arrancar ningún proceso.
 - RF-09: Cuando reciba una interrupción (Ctrl+C), el sistema deberá parar el agente y Sift, no escribir línea para la ejecución en curso (se repetirá al reanudar) y salir con código 130.
-- RF-10: El sistema deberá ofrecer `sift bench-informe <salida>` que lea `ejecuciones.jsonl` y escriba en `stdout`, y en `<salida>/resumen.md` y `<salida>/resumen.json`: por estrategia, número de ejecuciones, éxitos, tasa de éxito (%), media y mediana de `prompt_tokens`, media de `completion_tokens`, ahorro de `prompt_tokens` frente a `ninguna` (%), duración media, `ttft_medio_ms` medio y porcentaje de tokens cacheados; y una tabla tarea × estrategia con los éxitos (`2/3`).
-- RF-11: El sistema deberá calcular el ahorro de una estrategia frente a `ninguna` como `1 - media(prompt_tokens de la estrategia) / media(prompt_tokens de ninguna)`, usando en las dos medias solo las tareas que tienen ejecuciones con las dos estrategias.
+- RF-10: El sistema deberá ofrecer `sift bench-informe <salida>` que lea `ejecuciones.jsonl` y escriba en `stdout`, y en `<salida>/resumen.md` y `<salida>/resumen.json`: por estrategia, número de ejecuciones, éxitos, tasa de éxito (%), media y mediana de `tokens_equivalentes`, media de `prompt_tokens` y de `completion_tokens`, ahorro de `tokens_equivalentes` frente a `ninguna` (%), ahorro de `prompt_tokens` frente a `ninguna` (%), duración media, `ttft_medio_ms` medio y porcentaje de tokens cacheados; y una tabla tarea × estrategia con los éxitos (`2/3`).
+- RF-11: El sistema deberá calcular cada ahorro de una estrategia frente a `ninguna` como `1 - media(X de la estrategia) / media(X de ninguna)`, con X = `tokens_equivalentes` (el ahorro que manda, porque es el coste real) o X = `prompt_tokens`, usando en las dos medias solo las tareas que tienen ejecuciones con las dos estrategias.
 
 ## Requisitos no funcionales
 
@@ -54,6 +54,8 @@ El fichero `bench/opencode.plantilla.json` es la configuración que se escribe e
 - RNF-02: Los tests del harness usan un **agente falso** (un script de los tests que hace peticiones al proxy y edita ficheros) y el **upstream falso**: ningún test lanza OpenCode ni llama al modelo real.
 - RNF-03: Las ejecuciones son secuenciales: nunca hay dos agentes a la vez contra el modelo compartido.
 - RNF-04: Los porcentajes se redondean a un decimal.
+- RNF-05: El harness respeta los límites del gateway (60 peticiones por minuto, 500.000 tokens por minuto, 6 en paralelo) ejecutando una sola ejecución cada vez. Si el agente recibe un 429, el reintento es cosa del agente; el harness no reintenta la ejecución entera.
+- RNF-06: Todas las ejecuciones de una misma `--salida` usan el mismo modelo. Si el modelo de la invocación no coincide con el de `invocaciones.jsonl`, el harness para con `error: modelo_distinto: La salida <carpeta> se empezó con <modelo>` y código 2.
 
 ## Criterios de aceptación
 
@@ -63,7 +65,8 @@ El fichero `bench/opencode.plantilla.json` es la configuración que se escribe e
 - AC-04: Mientras el agente falso haga 3 peticiones al proxy y el upstream falso devuelva `usage`, cuando termine la ejecución, la línea deberá tener `n_peticiones` = 3 y `prompt_tokens` igual a la suma de los `prompt_tokens` de esas 3 peticiones.
 - AC-05: Mientras `ejecuciones.jsonl` ya tenga la línea de `T01__ninguna__r1`, cuando se lance de nuevo con la misma salida, el sistema no deberá repetir esa ejecución.
 - AC-06: Mientras el presupuesto sea 1000 tokens, la ventana de 3 horas, las ejecuciones de la última hora sumen 900 y la estimación de la siguiente sea 200, cuando vaya a empezar la siguiente, el sistema deberá parar con el error `presupuesto_agotado` y código de salida 3.
-- AC-07: Mientras haya ejecuciones de `ninguna` con media de 1000 `prompt_tokens` y de `reglas` con media de 600 en las mismas tareas, cuando se ejecute `bench-informe`, el ahorro de `reglas` deberá ser 40.0.
+- AC-07: Mientras haya ejecuciones de `ninguna` con media de 1000 `tokens_equivalentes` y de `reglas` con media de 600 en las mismas tareas, cuando se ejecute `bench-informe`, el ahorro de `tokens_equivalentes` de `reglas` deberá ser 40.0.
+- AC-10: Mientras `reglas` tenga menos `prompt_tokens` que `ninguna` pero más `tokens_equivalentes` (porque rompe la caché), cuando se ejecute `bench-informe`, su ahorro de `prompt_tokens` deberá salir positivo y su ahorro de `tokens_equivalentes`, negativo.
 - AC-08: Mientras el agente falso tarde más que `timeout_agente_s`, cuando se alcance ese tiempo, el sistema deberá pararlo, no ejecutar la verificación y escribir `exito` = false con `motivo_fallo` = `timeout_agente`.
 - AC-09: Cuando se ejecute con `--plan`, no deberá crearse ninguna carpeta temporal ni lanzarse ningún proceso.
 
@@ -84,7 +87,7 @@ El fichero `bench/opencode.plantilla.json` es la configuración que se escribe e
 
 - [NECESITA ACLARACIÓN] Comprobar con la versión de OpenCode del centro que `opencode run --model <proveedor/modelo> "<prompt>"` funciona sin interacción y qué permisos hay que darle en la plantilla para que no se pare a preguntar (`opencode run --help`).
 - [NECESITA ACLARACIÓN] Comprobar si OpenCode compacta el contexto por su cuenta y cómo se desactiva en la plantilla. Si no se puede desactivar, se anota en la metodología y se mide con ella activa en todas las estrategias.
-- [NECESITA ACLARACIÓN] Confirmar con el profesor cómo se cuenta el límite de 30M (entrada + salida, si los tokens cacheados cuentan) para ajustar RF-06.
+- Resuelto (Fernando, 14/12/2026): el presupuesto cuenta tokens equivalentes, con la caché al 10 %, en ventanas fijas de 3 horas con la renovación en UTC.
 
 ## Fuera de alcance
 

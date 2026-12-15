@@ -6,7 +6,7 @@
 |---------|-------|
 | Feature | Registro y desglose de tokens |
 | Estado  | Aprobada |
-| Versión | 1.0 |
+| Versión | 1.1 |
 
 ## Contexto
 
@@ -41,7 +41,8 @@ Cada línea es un objeto JSON con exactamente estos campos:
 | `por_rol` | objeto | Tokens estimados antes de la estrategia por rol: `system`, `user`, `assistant`, `tool` (siempre las cuatro claves) |
 | `por_herramienta` | objeto | Tokens estimados de los mensajes `tool`, agrupados por nombre de herramienta |
 | `mensajes_modificados` | objeto | Número de mensajes que cambió cada estrategia, por nombre (`{}` con `ninguna`) |
-| `usage` | objeto o null | `{"prompt_tokens", "completion_tokens", "cached_tokens"}` del servidor; `cached_tokens` es null si el servidor no lo da |
+| `usage` | objeto o null | `{"prompt_tokens", "completion_tokens", "cached_tokens"}` del servidor; `cached_tokens` sale de `usage.prompt_tokens_details.cached_tokens` y es null si el servidor no lo da |
+| `tokens_equivalentes` | número o null | Coste en el presupuesto del centro (ver RF-12); null si `usage` es null |
 | `estado_http` | entero | Código devuelto al cliente |
 | `codigo_error` | cadena o null | Código de error de Sift o del servidor, si lo hay |
 | `error_estrategia` | cadena o null | Mensaje si la estrategia falló y se mandó sin comprimir |
@@ -57,10 +58,11 @@ Cada línea es un objeto JSON con exactamente estos campos:
 - RF-05: Mientras `registro.forzar_usage_en_stream` sea `true`, cuando la petición pida streaming sin `stream_options.include_usage`, el sistema deberá añadir `"stream_options": {"include_usage": true}` al cuerpo que manda al servidor, sacar `usage` del evento que lo trae y **no reenviar ese evento** al cliente. Si el cliente sí lo pidió, el evento se reenvía como siempre. Esta es la única excepción a la transparencia del RF-04 de la feature B.
 - RF-06: El sistema deberá calcular `conversacion` como los 16 primeros caracteres hexadecimales del SHA-256 de la concatenación del contenido del primer mensaje `system` y del primer mensaje `user` de la petición (cadena vacía si alguno no existe).
 - RF-07: Mientras `registro.guardar_contenido` sea `true`, el sistema deberá guardar además los `messages` que se mandaron al servidor en `<registro.carpeta>/contenido/<id>.json`. Por defecto es `false`.
-- RF-08: El sistema deberá ofrecer `sift informe <fichero.jsonl> [<fichero.jsonl> ...] [--etiqueta <e>] [--formato texto|json]` que lea los registros y muestre: número de peticiones (y cuántas con error), suma de `usage.prompt_tokens`, `usage.completion_tokens` y `cached_tokens` (solo de las líneas que lo traen), suma de `tokens_entrada_estimados` y de `tokens_salida_estimados`, porcentaje de cada rol sobre el total estimado, las 10 herramientas con más tokens (nombre, tokens y porcentaje sobre el total de tokens de los mensajes `tool`; a igualdad de tokens, por orden alfabético), latencia media y `ttft_ms` en mediana y percentil 95.
+- RF-08: El sistema deberá ofrecer `sift informe <fichero.jsonl> [<fichero.jsonl> ...] [--etiqueta <e>] [--formato texto|json]` que lea los registros y muestre: número de peticiones (y cuántas con error), suma de `usage.prompt_tokens`, `usage.completion_tokens` y `cached_tokens` (solo de las líneas que lo traen), suma de `tokens_equivalentes`, porcentaje de `prompt_tokens` leídos de caché, suma de `tokens_entrada_estimados` y de `tokens_salida_estimados`, porcentaje de cada rol sobre el total estimado, las 10 herramientas con más tokens (nombre, tokens y porcentaje sobre el total de tokens de los mensajes `tool`; a igualdad de tokens, por orden alfabético), latencia media y `ttft_ms` en mediana y percentil 95.
 - RF-09: Con `--etiqueta`, el informe deberá tener en cuenta solo las líneas con esa etiqueta.
-- RF-10: Con `--formato json`, el informe deberá escribir en `stdout` un único objeto JSON con las mismas cifras, con estas claves: `peticiones`, `peticiones_con_error`, `prompt_tokens`, `completion_tokens`, `cached_tokens`, `tokens_entrada_estimados`, `tokens_salida_estimados`, `porcentaje_por_rol`, `top_herramientas` (lista de `{"nombre", "tokens", "porcentaje"}`), `latencia_media_ms`, `ttft_mediana_ms`, `ttft_p95_ms`, `lineas_corruptas`.
+- RF-10: Con `--formato json`, el informe deberá escribir en `stdout` un único objeto JSON con las mismas cifras, con estas claves: `peticiones`, `peticiones_con_error`, `prompt_tokens`, `completion_tokens`, `cached_tokens`, `tokens_equivalentes`, `porcentaje_cache`, `tokens_entrada_estimados`, `tokens_salida_estimados`, `porcentaje_por_rol`, `top_herramientas` (lista de `{"nombre", "tokens", "porcentaje"}`), `latencia_media_ms`, `ttft_mediana_ms`, `ttft_p95_ms`, `lineas_corruptas`.
 - RF-11: El registro deberá escribirse sin bloquear la respuesta al cliente más allá de lo necesario para escribir una línea.
+- RF-12: El sistema deberá calcular `tokens_equivalentes` = (`prompt_tokens` − `cached_tokens`) + 0,1 × `cached_tokens` + `completion_tokens`, tomando `cached_tokens` como 0 si es null, y redondeado a un decimal. Es como cuenta el presupuesto el gateway del centro (`docs/contexto/entorno-dgx.md`).
 
 ## Requisitos no funcionales
 
@@ -81,6 +83,7 @@ Cada línea es un objeto JSON con exactamente estos campos:
 - AC-09: Mientras un fichero de registro tenga 3 líneas con etiqueta «a» y 2 con etiqueta «b», cuando se ejecute `sift informe <fichero> --etiqueta a --formato json`, `peticiones` deberá ser 3.
 - AC-10: Mientras un fichero de registro tenga herramientas `read` (300 tokens), `bash` (600) y `grep` (100), cuando se ejecute el informe, `top_herramientas` deberá estar en el orden `bash`, `read`, `grep` con porcentajes 60.0, 30.0 y 10.0.
 - AC-11: Mientras `guardar_contenido` sea `false`, cuando se atienda una petición cuyo mensaje `user` es «secreto-123», ningún fichero de `registros/` deberá contener «secreto-123».
+- AC-12: Mientras el upstream falso devuelva `prompt_tokens` = 1000, `cached_tokens` = 800 y `completion_tokens` = 50, cuando se atienda la petición, el registro deberá tener `tokens_equivalentes` = 330.0 (200 + 80 + 50).
 
 ## Edge cases y comportamiento ante errores
 

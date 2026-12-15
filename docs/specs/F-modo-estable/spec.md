@@ -8,7 +8,7 @@
 | Estado  | Borrador |
 | Versión | 0.1 |
 
-> **Borrador.** Se reescribe con los datos de las fases 4 y 6 y con la respuesta del profesor sobre la caché de prefijo del servidor. Si el servidor no tiene caché de prefijo, esta feature se descarta y se anota el motivo.
+> **Borrador, prioridad alta.** Confirmado por Fernando (14/12/2026): vLLM tiene la caché de prefijo activada y los tokens leídos de caché cuentan un 10 % en el presupuesto. Sin esta feature, las estrategias de la feature E pueden salir más caras que no comprimir. Se reescribe con los datos de las fases 4 y 6.
 
 ## Contexto
 
@@ -30,7 +30,7 @@ Los servidores de inferencia como vLLM reutilizan el cálculo del principio del 
 
 ## Dudas abiertas
 
-- [NECESITA ACLARACIÓN] ¿El servidor del centro tiene caché de prefijo activada? ¿Devuelve `cached_tokens`?
+- Resuelto: sí tiene caché de prefijo y devuelve `cached_tokens` dentro de `prompt_tokens`. Va por bloques y es compartida entre usuarios, así que el acierto nunca será del 100 %.
 - [NECESITA ACLARACIÓN] Valores de `umbral_recompactacion` a probar: se eligen con los datos de la fase 2.
 
 ## Fuera de alcance

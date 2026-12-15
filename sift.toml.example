@@ -6,9 +6,9 @@ host = "127.0.0.1"
 puerto = 8787
 
 [upstream]
-# URL base compatible con OpenAI, incluyendo /v1. RELLENA con la del centro.
+# URL base compatible con OpenAI, incluyendo /v1. RELLENA con la del centro (IP interna: no la subas al repo).
 url = "https://RELLENA/v1"
-# Nombre del modelo tal como lo expone el servidor. RELLENA.
+# Nombre del modelo tal como lo expone el servidor (spark-coding o spark-reasoning; comprobar con GET /v1/models).
 modelo = "RELLENA"
 # Nombre de la variable de entorno con el token (no el token).
 variable_token = "SIFT_UPSTREAM_TOKEN"
@@ -51,6 +51,8 @@ turnos = 8
 [bench]
 presupuesto_tokens_ventana = 25000000
 ventana_horas = 3
+# Una hora de renovación conocida del gateway, en UTC (sale en /key/info como budget_reset_at).
+referencia_renovacion_utc = "2026-12-14T15:00:00Z"
 estimacion_por_defecto = 1500000
 # Modelo tal como lo conoce OpenCode dentro del benchmark (proveedor/modelo).
 modelo_opencode = "sift/RELLENA"

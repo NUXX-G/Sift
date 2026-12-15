@@ -33,6 +33,8 @@ Si Sift reescribe mensajes antiguos de forma distinta en cada petición, el pref
 - Aun así, un mensaje que hoy está entero y mañana cruza el umbral de `enmascarar` cambia el prefijo desde ese punto. La feature F (modo estable) intenta comprimir por bloques y congelar lo comprimido.
 - Hay que **medir** `cached_tokens` y `ttft_ms`, no solo tokens. Si el servidor no da `cached_tokens`, el `ttft_ms` es la pista indirecta.
 
+**En el centro esto tiene precio:** el gateway cuenta los tokens leídos de caché al 10 % (`entorno-dgx.md`). Romper la caché no solo es más lento: multiplica por diez el coste de esa parte del contexto.
+
 Esto es lo que más luce en una entrevista: demuestra que entiendes cómo funciona la inferencia por dentro, no solo cómo llamar a una API.
 
 ## 4. Qué hacen otros (para comparar y citar)
